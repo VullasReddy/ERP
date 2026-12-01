@@ -1,10 +1,10 @@
-# GIFT Autonomous — College Management System
+# SIMATS — College Management System
 
-A complete college website + management portal for **GIFT Autonomous, Bhubaneswar**, built from:
+A complete college website + management portal for **SIMATS, Bhubaneswar**, built from:
 
 1. **Design** — the *Stadum* university HTML template (all CSS/JS plugins kept: Bootstrap 5, Swiper, GSAP + ScrollTrigger, Magnific Popup, WOW, Isotope, CounterUp, Lenis).
 2. **Features** — the *College Management System — Requirements* document (11 roles, 7 modules).
-3. **Branding** — logo, campus photos, accreditations and content from the GIFT Autonomous website (`static/brand/`).
+3. **Branding** — logo, campus photos, accreditations and content from the SIMATS website (`static/brand/`).
 
 Stack: Python 3.11 · Django 5.2 · Django REST Framework · JWT (SimpleJWT) · SQLite (dev) / PostgreSQL (prod) · Chart.js · WhiteNoise · Docker.
 
@@ -48,8 +48,8 @@ All demo accounts use the password **`Gift@2026`** — change or delete them bef
 
 ## What is included
 
-### Public website (template pages, GIFT content, live data)
-Home (hero slider, programs, counters, why-GIFT, accreditations, campus life, events, admission CTA, recruiters, testimonials, FAQ, news) · About · Departments · Programs + program details (curriculum & fee table) · Faculty + profiles · Events · Notices & News · Campus Life gallery · Placements · Admission 2026 · FAQ · Contact (saved to DB, honeypot anti-spam) · Search · branded 404/403. Login/Register popup from the template is wired to real authentication. Fully responsive (template breakpoints + mobile menu).
+### Public website (template pages, SIMATS content, live data)
+Home (hero slider, programs, counters, why-SIMATS, accreditations, campus life, events, admission CTA, recruiters, testimonials, FAQ, news) · About · Departments · Programs + program details (curriculum & fee table) · Faculty + profiles · Events · Notices & News · Campus Life gallery · Placements · Admission 2026 · FAQ · Contact (saved to DB, honeypot anti-spam) · Search · branded 404/403. Login/Register popup from the template is wired to real authentication. Fully responsive (template breakpoints + mobile menu).
 
 ### Authentication & security
 Login by username **or** email, registration for Student/Parent/Recruiter (staff accounts are created by the Super Admin), password reset by email, password change, profile & avatar, brute-force lockout (5 failures → 15 min), CSRF, hashed passwords, secure cookies/HSTS in production, **JWT** for the API (access/refresh/blacklist), role-based access control on every view and API endpoint, and an **audit log** of approvals, marks changes, payments and logins.
@@ -98,4 +98,4 @@ Covers registration/login/lockout, RBAC, the full admission → enrollment → o
 ## Notes / not included
 * Real-time updates use 30-second polling instead of Django Channels/WebSockets, and emails are sent synchronously instead of via Celery/Redis — both can be added without changing the data model.
 * SMS gateway, biometric device drivers and the React Native app are outside this repository; the REST API is ready for them.
-* Photos/logos belong to GIFT Autonomous; template assets are licensed with the Stadum template.
+* Photos/logos belong to SIMATS; template assets are licensed with the Stadum template.
