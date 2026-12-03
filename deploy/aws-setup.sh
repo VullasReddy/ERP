@@ -13,8 +13,28 @@ APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$APP_DIR"
 
 echo "==> 1/6 Installing Docker, Nginx and Certbot"
-sudo apt-get update -y
-sudo apt-get install -y docker.io docker-compose-v2 nginx certbot python3-certbot-nginx openssl curl
+if command -v apt-get >/dev/null 2>&1; then
+  # Ubuntu / Debian
+  NGINX_CONF=/etc/nginx/sites-available/simats
+  sudo apt-get update -y
+  sudo apt-get install -y docker.io docker-compose-v2 nginx certbot python3-certbot-nginx openssl curl git
+else
+  # Amazon Linux 2023 (dnf)
+  NGINX_CONF=/etc/nginx/conf.d/simats.conf
+  sudo dnf install -y docker nginx openssl git python3-pip augeas-libs
+  if ! sudo docker compose version >/dev/null 2>&1; then
+    sudo mkdir -p /usr/local/lib/docker/cli-plugins
+    sudo curl -sSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
+      -o /usr/local/lib/docker/cli-plugins/docker-compose
+    sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+  fi
+  if ! command -v certbot >/dev/null 2>&1; then
+    sudo python3 -m venv /opt/certbot
+    sudo /opt/certbot/bin/pip install -q --upgrade pip certbot certbot-nginx
+    sudo ln -sf /opt/certbot/bin/certbot /usr/bin/certbot
+  fi
+  sudo systemctl enable --now nginx
+fi
 sudo systemctl enable --now docker
 
 echo "==> 2/6 Adding 2 GB swap (helps small servers build the app)"
@@ -78,9 +98,9 @@ done
 
 echo "==> 5/6 Configuring Nginx"
 SERVER_NAME="${DOMAIN:-_}"
-sudo tee /etc/nginx/sites-available/simats >/dev/null <<EOF
+sudo tee "$NGINX_CONF" >/dev/null <<EOF
 server {
-    listen 80;
+    listen 80 default_server;
     server_name ${SERVER_NAME};
     client_max_body_size 10M;
 
@@ -94,8 +114,13 @@ server {
     }
 }
 EOF
-sudo ln -sf /etc/nginx/sites-available/simats /etc/nginx/sites-enabled/simats
-sudo rm -f /etc/nginx/sites-enabled/default
+if [ -d /etc/nginx/sites-enabled ]; then
+  sudo ln -sf /etc/nginx/sites-available/simats /etc/nginx/sites-enabled/simats
+  sudo rm -f /etc/nginx/sites-enabled/default
+else
+  # Amazon Linux: drop the built-in default server so ours answers on port 80
+  sudo sed -i '/^    server {/,/^    }/d' /etc/nginx/nginx.conf
+fi
 sudo nginx -t && sudo systemctl reload nginx
 
 echo "==> 6/6 HTTPS"
