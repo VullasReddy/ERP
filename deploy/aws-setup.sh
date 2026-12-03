@@ -116,7 +116,7 @@ fi
 echo
 echo "============================================================"
 if [ -n "$DOMAIN" ]; then echo " Website : https://${DOMAIN}"; else echo " Website : http://${PUBLIC_IP}"; fi
-echo " Portal  : /portal/      Admin : /admin/      API : /api/"
+echo " Portal  : /portal/      Admin : /django-admin/      API : /api/"
 echo
 echo " Next (one time):"
 echo "   Create your admin login:  sudo docker compose exec web python manage.py createsuperuser"
