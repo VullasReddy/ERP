@@ -13,7 +13,7 @@ services:
       DB_ENGINE: postgres
       DB_HOST: db
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     volumes: [media:/app/media]
     depends_on: [db]
 volumes:
