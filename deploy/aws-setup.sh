@@ -50,6 +50,15 @@ else
       -o /usr/local/lib/docker/cli-plugins/docker-compose
     sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
   fi
+  # docker compose build needs a recent buildx plugin
+  if ! sudo docker buildx version 2>/dev/null | grep -qE 'v0\.(1[7-9]|[2-9][0-9])|v[1-9]'; then
+    BX="$(curl -s https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+    ARCH="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+    sudo mkdir -p /usr/local/lib/docker/cli-plugins
+    sudo curl -sSL "https://github.com/docker/buildx/releases/download/${BX}/buildx-${BX}.linux-${ARCH}" \
+      -o /usr/local/lib/docker/cli-plugins/docker-buildx
+    sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+  fi
   if ! command -v certbot >/dev/null 2>&1; then
     sudo python3 -m venv /opt/certbot
     sudo /opt/certbot/bin/pip install -q --upgrade pip certbot certbot-nginx
