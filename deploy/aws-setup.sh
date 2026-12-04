@@ -12,6 +12,28 @@ DOMAIN="${1:-}"
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$APP_DIR"
 
+echo "==> 0/6 Checking the project is ready for a server"
+# Makes copies of this project (other GitHub repos) work on AWS too:
+# login over plain http before HTTPS, uploaded files served in production,
+# and the app port kept private behind Nginx.
+python3 - <<'PYEOF'
+import re, pathlib
+s = pathlib.Path("config/settings.py"); t = s.read_text()
+t2 = t.replace("SESSION_COOKIE_SECURE = True", 'SESSION_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)')
+t2 = t2.replace("CSRF_COOKIE_SECURE = True", 'CSRF_COOKIE_SECURE = env_bool("DJANGO_SECURE_COOKIES", True)')
+if t2 != t: s.write_text(t2); print("    patched config/settings.py")
+u = pathlib.Path("config/urls.py"); t = u.read_text()
+if "django.views.static import serve" not in t:
+    t = t.replace("from django.urls import include, path", "from django.urls import include, path, re_path\nfrom django.views.static import serve", 1)
+    t = t.replace("    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)",
+        "    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)\nelse:\n"
+        "    urlpatterns += [re_path(r\"^media/(?P<path>.*)$\", serve, {\"document_root\": settings.MEDIA_ROOT})]", 1)
+    u.write_text(t); print("    patched config/urls.py")
+c = pathlib.Path("docker-compose.yml"); t = c.read_text()
+t2 = t.replace('ports: ["8000:8000"]', 'ports: ["127.0.0.1:8000:8000"]')
+if t2 != t: c.write_text(t2); print("    patched docker-compose.yml")
+PYEOF
+
 echo "==> 1/6 Installing Docker, Nginx and Certbot"
 if command -v apt-get >/dev/null 2>&1; then
   # Ubuntu / Debian
@@ -147,5 +169,5 @@ echo " Next (one time):"
 echo "   Create your admin login:  sudo docker compose exec web python manage.py createsuperuser"
 echo "   Optional demo data:       sudo docker compose exec web python manage.py seed_demo"
 echo
-echo " Update after a GitHub push:  git pull && sudo docker compose up -d --build"
+echo " Update after a GitHub push:  git checkout -- . && git pull && bash deploy/aws-setup.sh"
 echo "============================================================"
